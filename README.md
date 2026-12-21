@@ -15,7 +15,7 @@ A responsive public portfolio and private content-management dashboard. React po
 
 ## Requirements
 
-- Node.js 20 or later and npm.
+- Node.js 22 or later and npm (the Supabase library needs it; netlify.toml sets 22 for Netlify).
 - A Supabase project.
 - A Netlify account.
 
