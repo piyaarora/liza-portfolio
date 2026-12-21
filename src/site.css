@@ -1,0 +1,14 @@
+/* Additions for sections the original layout didn't have, in the same style. */
+.prose p{margin:0 0 14px}.prose strong{color:#292326}
+.jobHead{display:flex;align-items:center;gap:14px;margin-bottom:6px}.jobHead img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
+.timeline ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}.timeline li{margin:3px 0}
+.shots{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}.shots img{height:clamp(80px,11vw,120px);width:auto;max-width:100%;border:1px solid var(--line);border-radius:6px}
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin-bottom:22px}.reels img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.subEyebrow{display:block;margin-top:60px}.subEyebrow+.subhead{margin-top:12px}
+.cards article>img{display:block;width:calc(100% + 50px);margin:-25px -25px 18px;aspect-ratio:4/3;object-fit:cover}
+.note{text-align:center;margin:28px 0 0}
+.galleryRow{display:grid;gap:30px}.galleryRow.two{grid-template-columns:1fr 1fr}.galleryRow h4{margin:0 0 12px;color:var(--wine);font-weight:600}
+.galleryRow.two .gallery{grid-template-columns:repeat(2,1fr)}
+@media(max-width:800px){.galleryRow.two{grid-template-columns:1fr}}
+@media(max-width:560px){.reels{grid-template-columns:repeat(3,1fr);gap:8px}.galleryRow.two .gallery{grid-template-columns:1fr}}
+.contact .eyebrow{color:#e7b9c4}
