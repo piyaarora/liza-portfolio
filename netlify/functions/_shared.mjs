@@ -1,4 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+import WebSocket from 'ws';
+
+// supabase-js needs a WebSocket class, which Node only has built in from version 22.
+// The functions never use realtime; this just lets them start on any Node version.
+export const serverOptions = { realtime: { transport: WebSocket } };
 
 export function corsHeaders() {
   return {
@@ -22,7 +27,7 @@ export async function getUserClient(event) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key) throw Object.assign(new Error('Server Supabase environment variables are missing'), { statusCode: 500 });
-  const client = createClient(url, key, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const client = createClient(url, key, { ...serverOptions, global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await client.auth.getUser();
   if (error || !data.user) throw Object.assign(new Error('Invalid or expired session'), { statusCode: 401 });
   return client;
