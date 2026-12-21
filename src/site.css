@@ -16,3 +16,54 @@
 .shots video{height:clamp(80px,11vw,120px);width:auto;max-width:100%;border-radius:6px;background:#1d1518}
 .reels video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:#1d1518}
 .mediaRow video{width:76px;height:62px;object-fit:cover;border-radius:5px;background:var(--cream)}
+
+/* ---- Theme polish ---- */
+.hero{background:radial-gradient(circle at 85% 20%,#f1e2dc 0,transparent 45%),var(--cream);padding:84px 0}
+.portrait{height:530px;object-position:center top;box-shadow:16px 16px 0 -2px var(--cream),16px 16px 0 0 #c9a1ab}
+.eyebrow{display:inline-flex;align-items:center;gap:10px}.eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.7}
+.links a{position:relative}.links a::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:1px;background:var(--wine);transition:right .25s}.links a:hover::after{right:0}
+.btn{border-radius:6px;transition:background .2s,transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #642c3a33}
+/* About: numbers stacked under the heading, text on the right */
+.about{align-items:start}.about .stats{grid-template-columns:repeat(2,1fr);margin-top:34px}
+.stat{border-left:3px solid var(--wine);border-radius:0 8px 8px 0;transition:transform .2s}.stat:hover{transform:translateY(-3px)}
+.prose{font-size:1.04rem}
+.timeline article{position:relative}.timeline article::before{content:"";position:absolute;left:-7px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--cream);border:2px solid var(--wine)}
+.cards article{border-radius:10px;overflow:hidden;transition:transform .25s,box-shadow .25s}.cards article:hover{transform:translateY(-4px);box-shadow:0 14px 30px #38202a14}
+.results article{border-radius:10px;background:linear-gradient(135deg,var(--wine),var(--wineDark))}
+.gallery figure{border-radius:10px;overflow:hidden;border:1px solid var(--line);transition:box-shadow .25s}.gallery figure:hover{box-shadow:0 14px 30px #38202a1a}
+.gallery img{transition:transform .5s}.gallery figure:hover img{transform:scale(1.04)}
+/* Reels: show the whole screenshot instead of cropping its top and bottom */
+.reels{align-items:start}.reels img{aspect-ratio:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 8px 22px #38202a14;transition:transform .25s}.reels img:hover{transform:translateY(-4px)}
+.reels video{aspect-ratio:auto;height:auto;border-radius:10px}
+.shots img{border-radius:8px;box-shadow:0 6px 16px #38202a12}
+@media(max-width:800px){.portrait{height:440px}.about .stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.about .stats{grid-template-columns:repeat(2,1fr)}.portrait{box-shadow:10px 10px 0 -2px var(--cream),10px 10px 0 0 #c9a1ab;max-width:calc(100% - 10px)}}
+
+/* ---- Canva colour theme: crimson + warm cream ---- */
+:root{--wine:#7a002e;--wineDark:#5a0322;--cream:#fbecdf;--paper:#fff5e9;--beige:#ece2d5;--blush:#f6dde3;--frame:#e8b9c4;--ink:#3d1b25;--muted:#76575e;--line:#ecd8cc}
+:root,body{background:var(--paper);color:var(--ink)}
+h1,h2{color:var(--wine)}.top{background:#fff5e9f2}
+/* Hero on crimson, like the Canva cover */
+.hero{background:radial-gradient(circle at 85% 15%,#93113f 0,transparent 50%),var(--wine);color:var(--paper)}
+.hero h1{color:var(--paper)}.hero h3{color:var(--blush)}.hero p{color:#f3d6dd}.hero .eyebrow{color:var(--frame)}
+.hero .btn{background:var(--paper);color:var(--wine)}.hero .btn:hover{background:var(--blush);box-shadow:0 8px 18px #0000003d}
+.portrait{background:#9a2b4d;box-shadow:16px 16px 0 -2px var(--wine),16px 16px 0 0 var(--frame)}
+.placeholder{color:var(--paper)}
+/* Stats alternate crimson and beige */
+.stat{background:var(--beige);border-left-color:var(--wine)}.stat span{color:var(--ink)}
+.stat:nth-child(4n+1),.stat:nth-child(4n){background:var(--wine);border-left-color:var(--frame)}
+.stat:nth-child(4n+1) strong,.stat:nth-child(4n) strong{color:var(--paper)}.stat:nth-child(4n+1) span,.stat:nth-child(4n) span{color:var(--blush)}
+.about blockquote{color:var(--wine)}.prose strong{color:var(--wine)}
+.tint{background:var(--cream)}.timeline article::before{background:var(--cream)}
+.cards article{background:var(--paper);border-color:var(--line)}
+/* Crimson sections: services and work */
+.dark{background:var(--wine);color:var(--paper)}
+.dark h2,.dark h3{color:var(--paper)}.dark .eyebrow{color:var(--frame)}.dark p,.dark .muted,.dark .note{color:var(--blush)}
+.dark .cards article{background:#8e1240;border-color:#a3375c}.dark .cards article:hover{box-shadow:0 14px 30px #00000033}
+.dark .galleryRow h4{color:var(--frame)}
+.dark .gallery figure{background:#8e1240;border:2px solid var(--frame)}.dark .gallery figcaption{color:var(--paper)}
+.shots img,.reels img{border:2px solid var(--frame)}
+.results article{background:linear-gradient(135deg,var(--wine),var(--wineDark))}.results span{color:var(--blush)}
+.contact{background:var(--wineDark)}.contact h2{color:var(--paper)}.contact .eyebrow{color:var(--frame)}.contactLinks a{border-color:var(--frame)}
+.btn{background:var(--wine)}.btn:hover{background:var(--wineDark)}
+footer{background:var(--paper)}

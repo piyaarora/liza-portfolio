@@ -52,9 +52,9 @@ function App() {
       </div></section>
 
       <section id="about" className="container about">
-        <div><Eyebrow>{a.eyebrow}</Eyebrow><h2>{a.heading}</h2>{a.quote && <blockquote>{a.quote}</blockquote>}</div>
-        <div><div className="prose"><Rich text={a.bio}/><Rich text={a.secondBio}/></div>
-          <div className="stats">{a.stats.map((x, i) => <div className="stat" key={i}><strong>{x.number}</strong><span>{x.label}</span></div>)}</div></div>
+        <div><Eyebrow>{a.eyebrow}</Eyebrow><h2>{a.heading}</h2>{a.quote && <blockquote>{a.quote}</blockquote>}
+          {a.stats.length > 0 && <div className="stats">{a.stats.map((x, i) => <div className="stat" key={i}><strong>{x.number}</strong><span>{x.label}</span></div>)}</div>}</div>
+        <div className="prose"><Rich text={a.bio}/><Rich text={a.secondBio}/></div>
       </section>
 
       <section className="tint" id="experience"><div className="container"><Eyebrow>{ex.eyebrow}</Eyebrow><h2>{ex.heading}</h2>
@@ -74,12 +74,12 @@ function App() {
         <div className="results">{site.performanceResults.map((x, i) => <article key={i}><strong>{x.number}</strong><span>{x.label}</span></article>)}</div>
       </section>
 
-      <section className="tint" id="services"><div className="container"><Eyebrow>{sv.eyebrow}</Eyebrow><h2>{sv.heading}</h2>
+      <section className="tint dark" id="services"><div className="container"><Eyebrow>{sv.eyebrow}</Eyebrow><h2>{sv.heading}</h2>
         <div className="cards">{site.services.map((x, i) => <article key={i}>{x.image && <img src={x.image} alt="" loading="lazy"/>}<h3>{x.title}</h3>{x.description && <p>{x.description}</p>}</article>)}</div>
         {sv.note && <p className="note">{sv.note}</p>}
       </div></section>
 
-      <section id="work" className="container work"><Eyebrow>{w.eyebrow}</Eyebrow><h2>{w.heading}</h2>
+      <section id="work" className="dark"><div className="container work"><Eyebrow>{w.eyebrow}</Eyebrow><h2>{w.heading}</h2>
         {site.workSections.map((section, i) => { const galleries = section.galleries || []; return <div className="galleryBlock" key={i}>
           {section.title && <h3>{section.title}</h3>}
           <div className={`galleryRow ${galleries.length > 1 ? 'two' : ''}`}>{galleries.map(gal => { const items = images(gal.slug); return <div key={gal.slug}>
@@ -88,7 +88,7 @@ function App() {
               {items.length === 0 && <p className="muted">{w.emptyText}</p>}</div>
           </div>; })}</div>
         </div>; })}
-      </section>
+      </div></section>
 
       <section className="contact" id="contact"><div className="container"><Eyebrow>{c.eyebrow}</Eyebrow><h2>{c.heading}</h2><p>{c.text}</p>
         <div className="contactLinks">{c.email && <a href={`mailto:${c.email}`}>Email ↗</a>}{links.map(([label, url], i) => <a key={i} href={href(url)} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
