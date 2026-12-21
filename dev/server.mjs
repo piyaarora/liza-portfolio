@@ -8,7 +8,9 @@ const DATA_DIR = path.join(ROOT, '.local-data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const LOCAL_USER = { email: 'admin@local.test', password: 'admin123' };
 const IMAGE_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
-const MAX_UPLOAD = 10 * 1024 * 1024;
+const VIDEO_TYPES = { 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov' };
+const MEDIA_TYPES = { ...IMAGE_TYPES, ...VIDEO_TYPES };
+const MB = 1024 * 1024;
 
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 function send(res, status, body) {
@@ -143,10 +145,23 @@ export function localBackend() {
 
           if (req.method === 'GET' && area === 'uploads') {
             const file = uploadFile(decodeURIComponent(name || ''));
-            const type = Object.keys(IMAGE_TYPES).find(t => IMAGE_TYPES[t] === path.extname(file));
-            if (!type || !fs.existsSync(file)) return send(res, 404, { error: 'Image not found' });
+            const type = Object.keys(MEDIA_TYPES).find(t => MEDIA_TYPES[t] === path.extname(file));
+            if (!type || !fs.existsSync(file)) return send(res, 404, { error: 'File not found' });
             res.setHeader('Content-Type', type);
-            return res.end(fs.readFileSync(file));
+            res.setHeader('Accept-Ranges', 'bytes');
+            // Browsers fetch video in byte ranges (Safari requires it to play at all).
+            const size = fs.statSync(file).size, range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+            if (range && (range[1] || range[2])) {
+              const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+              const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+              if (start >= size || start > end) { res.statusCode = 416; res.setHeader('Content-Range', `bytes */${size}`); return res.end(); }
+              res.statusCode = 206;
+              res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+              res.setHeader('Content-Length', end - start + 1);
+              return fs.createReadStream(file, { start, end }).pipe(res);
+            }
+            res.setHeader('Content-Length', size);
+            return fs.createReadStream(file).pipe(res);
           }
           if (req.method === 'GET' && name === 'get-content') {
             return send(res, 200, { content: db.published, media: db.media.filter(m => m.published).sort(bySort), folders: db.folders });
@@ -159,10 +174,11 @@ export function localBackend() {
 
           if (req.headers.authorization !== `Bearer ${db.token}`) throw httpError(401, 'Sign in required');
           if (req.method === 'POST' && area === 'upload') {
-            const ext = IMAGE_TYPES[req.headers['content-type']];
-            if (!ext) throw httpError(400, 'Unsupported image format');
+            const contentType = req.headers['content-type'], ext = MEDIA_TYPES[contentType];
+            if (!ext) throw httpError(400, 'Unsupported file format');
+            const limit = VIDEO_TYPES[contentType] ? 50 : 10;
             const bytes = await readBody(req);
-            if (bytes.length > MAX_UPLOAD) throw httpError(413, 'Maximum file size is 10 MB');
+            if (bytes.length > limit * MB) throw httpError(413, `Maximum file size is ${limit} MB`);
             const filename = randomUUID() + ext;
             fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
             fs.writeFileSync(uploadFile(filename), bytes);

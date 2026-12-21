@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { apiBase } from './api-base';
 import { withDefaults } from './content';
+import { isVideo } from './media';
 import './style.css';
 import './site.css';
 
@@ -12,7 +13,10 @@ const href = url => /^https?:\/\//i.test(url) ? url : `https://${url}`;
 // Text with **bold** words; each line becomes its own paragraph.
 const Rich = ({ text }) => (text || '').split(/\n+/).filter(line => line.trim()).map((line, i) =>
   <p key={i}>{line.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)}</p>);
-const Shot = ({ item }) => <img src={item.image_url} alt={item.alt_text || item.title} title={item.title} loading="lazy"/>;
+// "#t=0.1" makes browsers (Safari included) show the first frame as the cover.
+const Shot = ({ item }) => isVideo(item.image_url)
+  ? <video src={`${item.image_url}#t=0.1`} controls playsInline preload="metadata" title={item.title} aria-label={item.alt_text || item.title}/>
+  : <img src={item.image_url} alt={item.alt_text || item.title} title={item.title} loading="lazy"/>;
 
 function App() {
   const [site, setSite] = useState(null), [media, setMedia] = useState([]), [menu, setMenu] = useState(false), [error, setError] = useState('');

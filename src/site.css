@@ -12,3 +12,7 @@
 @media(max-width:800px){.galleryRow.two{grid-template-columns:1fr}}
 @media(max-width:560px){.reels{grid-template-columns:repeat(3,1fr);gap:8px}.galleryRow.two .gallery{grid-template-columns:1fr}}
 .contact .eyebrow{color:#e7b9c4}
+.gallery video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#1d1518}
+.shots video{height:clamp(80px,11vw,120px);width:auto;max-width:100%;border-radius:6px;background:#1d1518}
+.reels video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:#1d1518}
+.mediaRow video{width:76px;height:62px;object-fit:cover;border-radius:5px;background:var(--cream)}
