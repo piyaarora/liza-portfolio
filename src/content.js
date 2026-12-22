@@ -2,7 +2,7 @@
 // An empty string is kept as-is, so clearing a field in the CMS hides that text.
 export const defaults = {
   site: {
-    pageTitle: 'Laxmi Arora | Portfolio', navAbout: 'About', navExperience: 'Experience', navGrowth: 'Growth',
+    pageTitle: 'Laxmi Arora | Portfolio', navAbout: 'About', navExperience: 'Experience', navGrowth: 'Growth', navResults: 'Results',
     navServices: 'Services', navWork: 'Work', navContact: 'Contact', footer: 'All rights reserved.'
   },
   hero: { eyebrow: 'Creative portfolio', name: '', role: '', intro: '', profileImage: '', buttonText: 'Explore my work' },

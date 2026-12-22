@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
 import { apiBase } from './api-base';
 import { withDefaults } from './content';
 import { isVideo } from './media';
@@ -14,11 +14,37 @@ const href = url => /^https?:\/\//i.test(url) ? url : `https://${url}`;
 const Rich = ({ text }) => (text || '').split(/\n+/).filter(line => line.trim()).map((line, i) =>
   <p key={i}>{line.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)}</p>);
 // "#t=0.1" makes browsers (Safari included) show the first frame as the cover.
-const Shot = ({ item }) => isVideo(item.image_url)
-  ? <video src={`${item.image_url}#t=0.1`} controls playsInline preload="metadata" title={item.title} aria-label={item.alt_text || item.title}/>
-  : <img src={item.image_url} alt={item.alt_text || item.title} title={item.title} loading="lazy"/>;
+// onRatio reports the picture's width/height once known; onOpen enlarges a photo.
+const Shot = ({ item, onRatio, onOpen }) => isVideo(item.image_url)
+  ? <video src={`${item.image_url}#t=0.1`} controls playsInline preload="metadata" title={item.title} aria-label={item.alt_text || item.title}
+      onLoadedMetadata={e => onRatio?.(item.id, e.target.videoWidth / e.target.videoHeight)}/>
+  : <img src={item.image_url} alt={item.alt_text || item.title} title={item.title} loading="lazy"
+      onLoad={e => onRatio?.(item.id, e.target.naturalWidth / e.target.naturalHeight)}
+      onClick={onOpen} className={onOpen ? 'zoomable' : undefined}/>;
+
+const median = list => { const v = list.filter(Boolean).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : 0; };
+// Wide collages (e.g. 2:1 screenshots of many designs) need the full width to be readable.
+const WIDE = 1.9;
+
+// Full-screen viewer for photos: arrows / keyboard to move, Esc or backdrop click to close.
+function Lightbox({ list, index, setIndex, close }) {
+  const item = list[index], go = step => setIndex((index + step + list.length) % list.length);
+  useEffect(() => {
+    const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
+    document.addEventListener('keydown', key); document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; };
+  });
+  return <div className="lightbox" role="dialog" aria-modal="true" onClick={close}>
+    <button className="lbClose" aria-label="Close" onClick={close}><X/></button>
+    {list.length > 1 && <button className="lbNav prev" aria-label="Previous" onClick={e => { e.stopPropagation(); go(-1); }}><ChevronLeft/></button>}
+    <figure onClick={e => e.stopPropagation()}><img src={item.image_url} alt={item.alt_text || item.title}/>
+      <figcaption>{item.title?.trim() && <span>{item.title}</span>}{list.length > 1 && <small>{index + 1} / {list.length}</small>}</figcaption></figure>
+    {list.length > 1 && <button className="lbNav next" aria-label="Next" onClick={e => { e.stopPropagation(); go(1); }}><ChevronRight/></button>}
+  </div>;
+}
 
 function App() {
+  const [ratios, setRatios] = useState({}), [zoom, setZoom] = useState(null);
   const [site, setSite] = useState(null), [media, setMedia] = useState([]), [menu, setMenu] = useState(false), [error, setError] = useState('');
   useEffect(() => {
     fetch(`${apiBase}/get-content`).then(r => r.json()).then(d => {
@@ -35,7 +61,11 @@ function App() {
   const { site: s, hero: h, about: a, contact: c, experienceText: ex, growthText: g, servicesText: sv, workText: w } = site;
   const images = slug => media.filter(x => x.category === slug).sort((x, y) => x.sort_order - y.sort_order);
   const growthShots = images('growth-highlights'), reelShots = images('performance-results');
-  const nav = [['about', s.navAbout], ['experience', s.navExperience], ['growth', s.navGrowth], ['services', s.navServices], ['work', s.navWork], ['contact', s.navContact]].filter(x => x[1]);
+  const onRatio = (id, r) => r > 0 && setRatios(old => old[id] === r ? old : { ...old, [id]: r });
+  // Opens the photo viewer on one photo of a list (videos are skipped, they play in place).
+  const opener = list => { const photos = list.filter(x => !isVideo(x.image_url)); return item => () => setZoom({ list: photos, index: photos.indexOf(item) }); };
+  const shotProps = list => { const open = opener(list); return item => ({ item, onRatio, onOpen: open(item) }); };
+  const nav = [['about', s.navAbout], ['experience', s.navExperience], ['growth', s.navGrowth], ['results', s.navResults], ['services', s.navServices], ['work', s.navWork], ['contact', s.navContact]].filter(x => x[1]);
   const links = [['LinkedIn', c.linkedin], ['Upwork', c.upwork], ['Etsy', c.etsy], ['Instagram', c.instagram], ...(c.links || []).map(x => [x.label || x.url, x.url])].filter(x => x[1]);
 
   return <>
@@ -57,7 +87,7 @@ function App() {
         <div className="prose"><Rich text={a.bio}/><Rich text={a.secondBio}/></div>
       </section>
 
-      <section className="tint" id="experience"><div className="container"><Eyebrow>{ex.eyebrow}</Eyebrow><h2>{ex.heading}</h2>
+      <section className="tint dark" id="experience"><div className="container"><Eyebrow>{ex.eyebrow}</Eyebrow><h2>{ex.heading}</h2>
         <div className="timeline">{site.experience.map((x, i) => <article key={i}>
           <div className="jobHead">{x.logo && <img src={x.logo} alt=""/>}
             <div><small>{[x.period, x.location].filter(Boolean).join(' · ')}</small><h3>{[x.role, x.company].filter(Boolean).join(' — ')}</h3></div></div>
@@ -66,34 +96,46 @@ function App() {
       </div></section>
 
       <section className="container" id="growth"><Eyebrow>{g.eyebrow}</Eyebrow><h2>{g.heading}</h2>
-        {growthShots.length > 0 && <div className="shots">{growthShots.map(x => <Shot key={x.id} item={x}/>)}</div>}
+        {growthShots.length > 0 && <div className="shots">{growthShots.map(x => <Shot key={x.id} {...shotProps(growthShots)(x)}/>)}</div>}
         {site.growthHighlights.length > 0 && <div className="cards">{site.growthHighlights.map((x, i) => <article key={i}><h3>{x.title}</h3><p>{x.description}</p></article>)}</div>}
-        {g.resultsEyebrow && <span className="eyebrow subEyebrow">{g.resultsEyebrow}</span>}
-        <h2 className="subhead">{g.resultsHeading}</h2>
-        {reelShots.length > 0 && <div className="reels">{reelShots.map(x => <Shot key={x.id} item={x}/>)}</div>}
-        <div className="results">{site.performanceResults.map((x, i) => <article key={i}><strong>{x.number}</strong><span>{x.label}</span></article>)}</div>
       </section>
 
-      <section className="tint dark" id="services"><div className="container"><Eyebrow>{sv.eyebrow}</Eyebrow><h2>{sv.heading}</h2>
+      <section className="dark" id="results"><div className="container resultsSection"><Eyebrow>{g.resultsEyebrow}</Eyebrow><h2>{g.resultsHeading}</h2>
+        {reelShots.length > 0 && <div className="reels">{reelShots.map(x => <Shot key={x.id} {...shotProps(reelShots)(x)}/>)}</div>}
+        {site.performanceResults.length > 0 && <div className="results">{site.performanceResults.map((x, i) => <article key={i}><strong>{x.number}</strong><span>{x.label}</span></article>)}</div>}
+      </div></section>
+
+      <section className="tint" id="services"><div className="container"><Eyebrow>{sv.eyebrow}</Eyebrow><h2>{sv.heading}</h2>
         <div className="cards">{site.services.map((x, i) => <article key={i}>{x.image && <img src={x.image} alt="" loading="lazy"/>}<h3>{x.title}</h3>{x.description && <p>{x.description}</p>}</article>)}</div>
         {sv.note && <p className="note">{sv.note}</p>}
       </div></section>
 
       <section id="work" className="dark"><div className="container work"><Eyebrow>{w.eyebrow}</Eyebrow><h2>{w.heading}</h2>
-        {site.workSections.map((section, i) => { const galleries = section.galleries || []; return <div className="galleryBlock" key={i}>
-          {section.title && <h3>{section.title}</h3>}
-          <div className={`galleryRow ${galleries.length > 1 ? 'two' : ''}`}>{galleries.map(gal => { const items = images(gal.slug); return <div key={gal.slug}>
-            {gal.caption && <h4>{gal.caption}</h4>}
-            <div className="gallery">{items.map(item => <figure key={item.id}><Shot item={item}/><figcaption>{item.title}</figcaption></figure>)}
-              {items.length === 0 && <p className="muted">{w.emptyText}</p>}</div>
-          </div>; })}</div>
-        </div>; })}
+        {!site.workSections.some(sec => (sec.galleries || []).some(gal => images(gal.slug).length)) && w.emptyText && <p className="muted">{w.emptyText}</p>}
+        {site.workSections.map((section, i) => {
+          // Each gallery's tiles share one shape: the typical shape of its own pictures.
+          const galleries = (section.galleries || []).map(gal => { const items = images(gal.slug); return { ...gal, items, ratio: median(items.map(x => ratios[x.id])) }; })
+            .filter(gal => gal.items.length > 0); // empty galleries stay hidden until something is published in them
+          const stacked = galleries.length < 2 || galleries.some(gal => gal.ratio >= WIDE);
+          if (galleries.length === 0) return null; // nothing published in this section yet
+          return <div className="galleryBlock" key={i}>
+            {section.title && <h3>{section.title}</h3>}
+            <div className={`galleryRow ${stacked ? '' : 'two'}`}>{galleries.map(gal => {
+              const r = gal.ratio || 4 / 3, wide = r >= WIDE, props = shotProps(gal.items);
+              const cols = wide ? 1 : stacked ? (r < 1.2 ? 4 : 3) : 2;
+              return <div key={gal.slug}>
+                {gal.caption && <h4>{gal.caption}</h4>}
+                <div className={`gallery ${wide ? 'wide' : ''}`} style={{ '--cols': cols, '--ratio': r }}>{gal.items.map(item => <figure key={item.id}><Shot {...props(item)}/>{item.title?.trim() && <figcaption>{item.title}</figcaption>}</figure>)}
+</div>
+              </div>; })}</div>
+          </div>; })}
       </div></section>
 
       <section className="contact" id="contact"><div className="container"><Eyebrow>{c.eyebrow}</Eyebrow><h2>{c.heading}</h2><p>{c.text}</p>
         <div className="contactLinks">{c.email && <a href={`mailto:${c.email}`}>Email ↗</a>}{links.map(([label, url], i) => <a key={i} href={href(url)} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
       </div></section>
     </main>
+    {zoom && zoom.index >= 0 && <Lightbox list={zoom.list} index={zoom.index} setIndex={index => setZoom({ ...zoom, index })} close={() => setZoom(null)}/>}
     <footer>© {new Date().getFullYear()} {h.name || 'Portfolio'}. {s.footer}</footer>
   </>;
 }

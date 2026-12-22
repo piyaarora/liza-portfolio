@@ -31,10 +31,12 @@ export const sections = [
       area('description', 'Achievements', { help: 'One point per line.', rows: 6 })
     ] }
   ] },
-  { key: 'growth', label: 'Growth & results', fields: [
+  { key: 'growth', label: 'Growth highlights', fields: [
     text('growthText.eyebrow', 'Growth: small heading'), text('growthText.heading', 'Growth: heading'),
     note('Add account screenshots in the Media library, gallery "Growth highlights".'),
-    { path: 'growthHighlights', label: 'Growth text cards (optional)', add: 'Add card', list: [text('title', 'Title'), area('description', 'Description')] },
+    { path: 'growthHighlights', label: 'Growth text cards (optional)', add: 'Add card', list: [text('title', 'Title'), area('description', 'Description')] }
+  ] },
+  { key: 'results', label: 'Performance results', fields: [
     text('growthText.resultsEyebrow', 'Results: small heading'), text('growthText.resultsHeading', 'Results: heading'),
     note('Add reel screenshots in the Media library, gallery "Performance results".'),
     { path: 'performanceResults', label: 'Result numbers (optional)', add: 'Add result', list: [text('number', 'Number'), text('label', 'Description')] }
@@ -49,7 +51,7 @@ export const sections = [
     note('Each section has a heading and one or more galleries side by side. Add images to a gallery in the Media library. If you remove a gallery, its images stay in the library but no longer show on the website.'),
     { path: 'workSections', label: 'Sections', add: 'Add section', list: [text('title', 'Section heading'), gallery],
       create: () => ({ title: '', galleries: [gallery.create()] }) },
-    text('workText.emptyText', 'Message for an empty gallery')
+    text('workText.emptyText', 'Message when nothing is published yet'), note('Galleries and sections with no published photos or videos are hidden on the website.')
   ] },
   { key: 'contact', label: 'Contact', fields: [
     text('contact.eyebrow', 'Small heading'), text('contact.heading', 'Heading'), area('contact.text', 'Text'), text('contact.email', 'Email'),
@@ -58,7 +60,7 @@ export const sections = [
   ] },
   { key: 'site', label: 'Site settings', fields: [
     text('site.pageTitle', 'Browser tab title'),
-    text('site.navAbout', 'Menu: About'), text('site.navExperience', 'Menu: Experience'), text('site.navGrowth', 'Menu: Growth'),
+    text('site.navAbout', 'Menu: About'), text('site.navExperience', 'Menu: Experience'), text('site.navGrowth', 'Menu: Growth'), text('site.navResults', 'Menu: Results'),
     text('site.navServices', 'Menu: Services'), text('site.navWork', 'Menu: Work'), text('site.navContact', 'Menu: Contact'), text('site.footer', 'Footer text')
   ] }
 ];

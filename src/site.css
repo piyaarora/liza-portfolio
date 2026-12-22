@@ -67,3 +67,40 @@ h1,h2{color:var(--wine)}.top{background:#fff5e9f2}
 .contact{background:var(--wineDark)}.contact h2{color:var(--paper)}.contact .eyebrow{color:var(--frame)}.contactLinks a{border-color:var(--frame)}
 .btn{background:var(--wine)}.btn:hover{background:var(--wineDark)}
 footer{background:var(--paper)}
+/* Gallery: show each picture whole (no cropping), no empty caption bar */
+.gallery{align-items:start}
+.gallery img,.gallery video{aspect-ratio:auto;height:auto;object-fit:contain;display:block}
+.dark .gallery figure{background:transparent}
+/* Experience on crimson */
+.dark .timeline article{border-left-color:var(--frame)}
+.dark .timeline article::before{background:var(--wine);border-color:var(--frame)}
+.dark .timeline small{color:var(--frame)}.dark .timeline ul{color:var(--blush)}
+.dark .jobHead img{border-color:var(--frame)}
+/* Performance results: its own crimson section */
+#results{padding:85px 0}.resultsSection .reels{margin-top:10px}
+.dark .results article{background:#8e1240;border:1px solid #a3375c}.dark .results strong{color:var(--paper)}
+/* Contact on cream, footer closes the page in crimson, so sections alternate crimson / cream */
+.contact{background:var(--cream);color:var(--ink);border-top:1px solid var(--line)}
+.contact h2{color:var(--wine)}.contact p{color:var(--muted)}.contact .eyebrow{color:var(--wine)}
+.contactLinks{gap:12px}.contactLinks a{border:1.5px solid var(--wine);border-radius:999px;padding:10px 20px;color:var(--wine);font-weight:600;transition:background .2s,color .2s}
+.contactLinks a:hover{background:var(--wine);color:var(--paper)}
+footer{background:var(--wine);color:var(--blush)}
+/* ---- Galleries: one tile shape per gallery, chosen from its pictures ---- */
+.galleryRow{gap:36px}.galleryBlock{margin-top:56px}.galleryBlock>h3{font:600 1.7rem 'Playfair Display',serif;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #ffffff26}
+.galleryRow h4{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.gallery,.galleryRow.two .gallery{grid-template-columns:repeat(var(--cols,3),1fr);gap:14px;align-items:stretch}
+.gallery img,.gallery video{width:100%;height:auto;aspect-ratio:var(--ratio,4/3);object-fit:cover}
+.gallery figure{border-radius:10px}.dark .gallery figure{border:0;box-shadow:0 0 0 2px var(--frame),0 10px 24px #00000030}
+.gallery figure:hover img{transform:scale(1.03)}
+.zoomable{cursor:zoom-in}
+/* Photo viewer */
+.lightbox{position:fixed;inset:0;z-index:50;background:#1a0710ee;display:flex;align-items:center;justify-content:center;padding:60px 70px;animation:lbIn .2s ease}
+@keyframes lbIn{from{opacity:0}}
+.lightbox figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
+.lightbox img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;border-radius:8px;box-shadow:0 20px 60px #0008}
+.lightbox figcaption{display:flex;gap:14px;align-items:baseline;color:var(--blush);margin-top:14px;font-weight:600}.lightbox figcaption small{opacity:.7}
+.lbClose,.lbNav{position:absolute;border:0;background:#ffffff1a;color:white;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.lbClose:hover,.lbNav:hover{background:#ffffff33}.lbClose{top:18px;right:18px}.lbNav{top:50%;transform:translateY(-50%)}.lbNav.prev{left:14px}.lbNav.next{right:14px}
+@media(max-width:800px){.gallery{--cols:2!important}}
+@media(max-width:560px){.lightbox{padding:60px 10px}.lbNav{top:auto;bottom:16px;transform:none}.galleryRow.two .gallery{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.gallery.wide{--cols:1!important}}
