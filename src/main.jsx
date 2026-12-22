@@ -122,7 +122,7 @@ function App() {
             {section.title && <h3>{section.title}</h3>}
             <div className={`galleryRow ${stacked ? '' : 'two'}`}>{galleries.map(gal => {
               const r = gal.ratio || 4 / 3, wide = r >= WIDE, props = shotProps(gal.items);
-              const cols = wide ? 1 : stacked ? (r < 1.2 ? 4 : 3) : 2;
+              const cols = wide ? Math.min(2, gal.items.length) : stacked ? (r < 1.2 ? 4 : 3) : 2;
               return <div key={gal.slug}>
                 {gal.caption && <h4>{gal.caption}</h4>}
                 <div className={`gallery ${wide ? 'wide' : ''}`} style={{ '--cols': cols, '--ratio': r }}>{gal.items.map(item => <figure key={item.id}><Shot {...props(item)}/>{item.title?.trim() && <figcaption>{item.title}</figcaption>}</figure>)}
