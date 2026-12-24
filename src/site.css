@@ -15,7 +15,6 @@
 .gallery video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#1d1518}
 .shots video{height:clamp(80px,11vw,120px);width:auto;max-width:100%;border-radius:6px;background:#1d1518}
 .reels video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:#1d1518}
-.mediaRow video{width:76px;height:62px;object-fit:cover;border-radius:5px;background:var(--cream)}
 
 /* ---- Theme polish ---- */
 .hero{background:radial-gradient(circle at 85% 20%,#f1e2dc 0,transparent 45%),var(--cream);padding:84px 0}
@@ -104,3 +103,15 @@ footer{background:var(--wine);color:var(--blush)}
 @media(max-width:800px){.gallery{--cols:2!important}}
 @media(max-width:560px){.lightbox{padding:60px 10px}.lbNav{top:auto;bottom:16px;transform:none}.galleryRow.two .gallery{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.gallery.wide{--cols:1!important}}
+/* Video tiles: cover picture with a play button; the video plays in the viewer */
+.videoTile{position:relative;display:block;width:100%;padding:0;border:0;background:#1d1518;cursor:pointer;overflow:hidden;border-radius:inherit}
+.videoTile img,.videoTile video{display:block;width:100%;pointer-events:none}
+.gallery .videoTile img,.gallery .videoTile video{aspect-ratio:var(--ratio,4/3);object-fit:cover;height:auto}
+.reels .videoTile{border-radius:10px}.reels .videoTile img,.reels .videoTile video{aspect-ratio:9/16;object-fit:cover}
+.shots .videoTile{width:auto;border-radius:8px}.shots .videoTile img,.shots .videoTile video{height:clamp(80px,11vw,120px);width:auto}
+.playIcon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;display:grid;place-items:center;padding-left:4px;background:#fff5e9e6;color:var(--wine);box-shadow:0 8px 24px #0006;transition:transform .2s,background .2s}
+.videoTile:hover .playIcon,.videoTile:focus-visible .playIcon{transform:translate(-50%,-50%) scale(1.1);background:#fff}
+.videoTile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0000004d);pointer-events:none}
+.gallery figure:hover .videoTile img{transform:scale(1.03);transition:transform .5s}
+.lightbox video{max-width:100%;max-height:calc(100vh - 140px);border-radius:8px;background:#000;box-shadow:0 20px 60px #0008}
+.shots .playIcon{width:38px;height:38px}.shots .playIcon svg{width:16px;height:16px}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Menu, Play, X } from 'lucide-react';
 import { apiBase } from './api-base';
 import { withDefaults } from './content';
 import { isVideo } from './media';
@@ -13,20 +13,26 @@ const href = url => /^https?:\/\//i.test(url) ? url : `https://${url}`;
 // Text with **bold** words; each line becomes its own paragraph.
 const Rich = ({ text }) => (text || '').split(/\n+/).filter(line => line.trim()).map((line, i) =>
   <p key={i}>{line.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)}</p>);
-// "#t=0.1" makes browsers (Safari included) show the first frame as the cover.
-// onRatio reports the picture's width/height once known; onOpen enlarges a photo.
-const Shot = ({ item, onRatio, onOpen }) => isVideo(item.image_url)
-  ? <video src={`${item.image_url}#t=0.1`} controls playsInline preload="metadata" title={item.title} aria-label={item.alt_text || item.title}
-      onLoadedMetadata={e => onRatio?.(item.id, e.target.videoWidth / e.target.videoHeight)}/>
-  : <img src={item.image_url} alt={item.alt_text || item.title} title={item.title} loading="lazy"
-      onLoad={e => onRatio?.(item.id, e.target.naturalWidth / e.target.naturalHeight)}
-      onClick={onOpen} className={onOpen ? 'zoomable' : undefined}/>;
+// onRatio reports the picture's width/height once known; onOpen shows it large (videos play there).
+// A video tile shows its thumbnail, or else its first frame ("#t=0.1" makes Safari show it too).
+const Shot = ({ item, onRatio, onOpen }) => {
+  const label = item.alt_text || item.title;
+  if (!isVideo(item.image_url)) return <img src={item.image_url} alt={label} title={item.title} loading="lazy"
+    onLoad={e => onRatio?.(item.id, e.target.naturalWidth / e.target.naturalHeight)} onClick={onOpen} className={onOpen ? 'zoomable' : undefined}/>;
+  return <button type="button" className="videoTile" onClick={onOpen} aria-label={`Play video${label ? `: ${label}` : ''}`}>
+    {item.poster_url
+      ? <img src={item.poster_url} alt="" loading="lazy" onLoad={e => onRatio?.(item.id, e.target.naturalWidth / e.target.naturalHeight)}/>
+      : <video src={`${item.image_url}#t=0.1`} muted playsInline preload="metadata" tabIndex={-1}
+          onLoadedMetadata={e => onRatio?.(item.id, e.target.videoWidth / e.target.videoHeight)}/>}
+    <span className="playIcon"><Play size={26} fill="currentColor"/></span>
+  </button>;
+};
 
 const median = list => { const v = list.filter(Boolean).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : 0; };
 // Wide collages (e.g. 2:1 screenshots of many designs) need the full width to be readable.
 const WIDE = 1.9;
 
-// Full-screen viewer for photos: arrows / keyboard to move, Esc or backdrop click to close.
+// Full-screen viewer for photos and videos: arrows / keyboard to move, Esc or backdrop click to close.
 function Lightbox({ list, index, setIndex, close }) {
   const item = list[index], go = step => setIndex((index + step + list.length) % list.length);
   useEffect(() => {
@@ -37,7 +43,9 @@ function Lightbox({ list, index, setIndex, close }) {
   return <div className="lightbox" role="dialog" aria-modal="true" onClick={close}>
     <button className="lbClose" aria-label="Close" onClick={close}><X/></button>
     {list.length > 1 && <button className="lbNav prev" aria-label="Previous" onClick={e => { e.stopPropagation(); go(-1); }}><ChevronLeft/></button>}
-    <figure onClick={e => e.stopPropagation()}><img src={item.image_url} alt={item.alt_text || item.title}/>
+    <figure onClick={e => e.stopPropagation()}>{isVideo(item.image_url)
+      ? <video key={item.id} src={item.image_url} poster={item.poster_url || undefined} controls autoPlay playsInline/>
+      : <img src={item.image_url} alt={item.alt_text || item.title}/>}
       <figcaption>{item.title?.trim() && <span>{item.title}</span>}{list.length > 1 && <small>{index + 1} / {list.length}</small>}</figcaption></figure>
     {list.length > 1 && <button className="lbNav next" aria-label="Next" onClick={e => { e.stopPropagation(); go(1); }}><ChevronRight/></button>}
   </div>;
@@ -62,8 +70,8 @@ function App() {
   const images = slug => media.filter(x => x.category === slug).sort((x, y) => x.sort_order - y.sort_order);
   const growthShots = images('growth-highlights'), reelShots = images('performance-results');
   const onRatio = (id, r) => r > 0 && setRatios(old => old[id] === r ? old : { ...old, [id]: r });
-  // Opens the photo viewer on one photo of a list (videos are skipped, they play in place).
-  const opener = list => { const photos = list.filter(x => !isVideo(x.image_url)); return item => () => setZoom({ list: photos, index: photos.indexOf(item) }); };
+  // Opens the viewer on one item of a list; the arrows then move through the rest of it.
+  const opener = list => item => () => setZoom({ list, index: list.indexOf(item) });
   const shotProps = list => { const open = opener(list); return item => ({ item, onRatio, onOpen: open(item) }); };
   const nav = [['about', s.navAbout], ['experience', s.navExperience], ['growth', s.navGrowth], ['results', s.navResults], ['services', s.navServices], ['work', s.navWork], ['contact', s.navContact]].filter(x => x[1]);
   const links = [['LinkedIn', c.linkedin], ['Upwork', c.upwork], ['Etsy', c.etsy], ['Instagram', c.instagram], ...(c.links || []).map(x => [x.label || x.url, x.url])].filter(x => x[1]);

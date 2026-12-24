@@ -127,13 +127,15 @@ export function localBackend() {
         },
         'PATCH media': body => {
           const item = find(db.media, body.id);
-          for (const k of ['title', 'alt_text', 'category', 'folder_id', 'sort_order', 'published']) if (k in body) item[k] = body[k];
+          if ('poster_url' in body && body.poster_url !== item.poster_url && item.poster_url) fs.rmSync(uploadFile(item.poster_url), { force: true });
+          for (const k of ['title', 'alt_text', 'category', 'folder_id', 'sort_order', 'published', 'poster_url']) if (k in body) item[k] = body[k];
           return { item };
         },
         'DELETE media': ({ id }) => {
           const item = find(db.media, id);
           db.media = db.media.filter(m => m !== item);
           fs.rmSync(uploadFile(item.storage_path), { force: true });
+          if (item.poster_url) fs.rmSync(uploadFile(item.poster_url), { force: true });
           return { message: 'Media deleted' };
         }
       };

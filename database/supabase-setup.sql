@@ -24,10 +24,12 @@ create table if not exists public.portfolio_media (
   folder_id uuid references public.media_folders(id) on delete set null,
   storage_path text not null unique,
   image_url text not null,
+  poster_url text,
   sort_order integer not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now()
 );
+alter table public.portfolio_media add column if not exists poster_url text;
 
 insert into public.portfolio_content(id, draft, published)
 values (1,

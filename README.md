@@ -84,7 +84,7 @@ For a CLI deploy, first link the local project to your Netlify site and configur
 1. Open `/admin` and sign in with the Supabase user created in step 1.
 2. Under **Website content**, choose a section and edit its fields. On **Home** you can upload the profile photo. Lists such as jobs, services and galleries have buttons to add, remove and reorder entries.
 3. **Save draft** keeps your changes private. **Publish website** saves them and makes them live.
-4. Under **Media library**, upload photos or videos to a gallery. Uploads are drafts until you click **Publish** on each item. Videos show on the site with play controls; MP4 plays in every browser.
+4. Under **Media library**, upload photos or videos to a gallery. Uploads are drafts until you click **Publish** on each item. Videos show as a cover with a play button and play large when clicked; MP4 plays in every browser. To set a video's cover, click **Edit** on it and upload an image or pick a frame with **Use this frame**. An item whose gallery was removed is marked “Not shown on website”: click **Edit** and choose a gallery.
 5. Click **Edit** on an image to change its title, description, gallery or folder. Drag the grip to change its order.
 
 Default text for every field is in `src/content.js`; the form layout is in `src/ContentForm.jsx`.
@@ -94,7 +94,7 @@ Default text for every field is in `src/content.js`; the form layout is in `src/
 - The admin URL is not secret; authentication and RLS protect the data.
 - The database policies in this starter allow all authenticated Supabase users to administer content. Keep sign-ups disabled and create only trusted users. Add role-based authorization before inviting more users.
 - The public portfolio and published images are public by design. Do not upload private or confidential images.
-- Storage bucket permits JPG, PNG, WEBP and GIF photos (the admin limits these to 10 MB) and MP4, WEBM and MOV videos up to 50 MB. If your project was set up before video support, run `database/enable-video-uploads.sql` once in the SQL Editor.
+- Storage bucket permits JPG, PNG, WEBP and GIF photos (the admin limits these to 10 MB) and MP4, WEBM and MOV videos up to 50 MB. If your project was set up before video support, run `database/enable-video-uploads.sql` and `database/enable-video-thumbnails.sql` once in the SQL Editor.
 - This starter uploads files directly from the authenticated browser to Supabase Storage. Node.js functions manage content, folder and media metadata; this avoids routing large image bodies through serverless functions.
 - For production hardening, consider adding rate limits, an explicit admin-role table, image dimension limits, backups and a custom domain.
 - If you change the site name, edit the initial content in the dashboard. The starter seed text is placeholder copy and should be replaced with the correct portfolio details.
