@@ -28,6 +28,17 @@ const Shot = ({ item, onRatio, onOpen }) => {
   </button>;
 };
 
+// Two galleries side by side: widths chosen so both end at the same height.
+// A gallery of width w is rows·(w − (cols−1)·gap)/(cols·ratio) + (rows−1)·gap tall, which is a·w + b.
+const TILE_GAP = 14, ROW_GAP = 36;
+function equalHeightColumns([one, two]) {
+  if (!one.ratio || !two.ratio) return '1fr 1fr';
+  const line = ({ items, ratio }) => { const rows = Math.ceil(items.length / 2); return { a: rows / (2 * ratio), b: (rows - 1) * TILE_GAP - rows * TILE_GAP / (2 * ratio) }; };
+  const g1 = line(one), g2 = line(two), share = g2.a / (g1.a + g2.a), shift = (g2.b - g1.b) / (g1.a + g2.a);
+  if (share < 0.3 || share > 0.7) return '1fr 1fr'; // very different galleries: keep them readable instead
+  return `calc((100% - ${ROW_GAP}px) * ${share.toFixed(4)} + ${shift.toFixed(1)}px) 1fr`;
+}
+
 const median = list => { const v = list.filter(Boolean).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : 0; };
 // Wide collages (e.g. 2:1 screenshots of many designs) need the full width to be readable.
 const WIDE = 1.9;
@@ -51,6 +62,32 @@ function Lightbox({ list, index, setIndex, close }) {
   </div>;
 }
 
+// Fades content in as it scrolls into view. Runs after every render and only picks up
+// elements it has not seen yet, so newly loaded galleries animate too.
+const REVEAL = 'main section .eyebrow, main section h2, .galleryBlock>h3, .galleryRow h4, .stat, .prose p, .timeline article, .cards article, .gallery figure, .reels>*, .shots>*, .results article, .note, .contactLinks a';
+function useReveal() {
+  const seen = React.useRef(null);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    seen.current ||= new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.classList.add('in'); seen.current.unobserve(el);
+      // Once shown, drop the classes so hover effects keep their own quick transitions.
+      setTimeout(() => el.classList.remove('reveal', 'in'), 800 + parseFloat(el.style.getPropertyValue('--delay')) * 1000);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll(REVEAL).forEach(el => {
+      if (el.dataset.reveal) return;
+      el.dataset.reveal = '1';
+      // Neighbours appear one after another, a little apart.
+      const index = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty('--delay', `${Math.min(index, 6) * 0.07}s`);
+      el.classList.add('reveal');
+      seen.current.observe(el);
+    });
+  });
+}
+
 function App() {
   const [ratios, setRatios] = useState({}), [zoom, setZoom] = useState(null);
   const [site, setSite] = useState(null), [media, setMedia] = useState([]), [menu, setMenu] = useState(false), [error, setError] = useState('');
@@ -61,6 +98,7 @@ function App() {
       setMedia(d.media || []);
     }).catch(e => setError(e.message));
   }, []);
+  useReveal();
   useEffect(() => { if (site?.site.pageTitle) document.title = site.site.pageTitle; }, [site]);
 
   if (error) return <main className="container"><p>Portfolio couldn't load: {error}</p></main>;
@@ -73,7 +111,7 @@ function App() {
   // Opens the viewer on one item of a list; the arrows then move through the rest of it.
   const opener = list => item => () => setZoom({ list, index: list.indexOf(item) });
   const shotProps = list => { const open = opener(list); return item => ({ item, onRatio, onOpen: open(item) }); };
-  const nav = [['about', s.navAbout], ['experience', s.navExperience], ['growth', s.navGrowth], ['results', s.navResults], ['services', s.navServices], ['work', s.navWork], ['contact', s.navContact]].filter(x => x[1]);
+  const nav = [['about', s.navAbout], ['services', s.navServices], ['experience', s.navExperience], ['growth', s.navGrowth], ['results', s.navResults], ['work', s.navWork], ['contact', s.navContact]].filter(x => x[1]);
   const links = [['LinkedIn', c.linkedin], ['Upwork', c.upwork], ['Etsy', c.etsy], ['Instagram', c.instagram], ...(c.links || []).map(x => [x.label || x.url, x.url])].filter(x => x[1]);
 
   return <>
@@ -95,7 +133,12 @@ function App() {
         <div className="prose"><Rich text={a.bio}/><Rich text={a.secondBio}/></div>
       </section>
 
-      <section className="tint dark" id="experience"><div className="container"><Eyebrow>{ex.eyebrow}</Eyebrow><h2>{ex.heading}</h2>
+      <section className="dark" id="services"><div className="container"><Eyebrow>{sv.eyebrow}</Eyebrow><h2>{sv.heading}</h2>
+        <div className="cards">{site.services.map((x, i) => <article key={i}>{x.image && <img src={x.image} alt="" loading="lazy"/>}<h3>{x.title}</h3>{x.description && <p>{x.description}</p>}</article>)}</div>
+        {sv.note && <p className="note">{sv.note}</p>}
+      </div></section>
+
+      <section className="tint" id="experience"><div className="container"><Eyebrow>{ex.eyebrow}</Eyebrow><h2>{ex.heading}</h2>
         <div className="timeline">{site.experience.map((x, i) => <article key={i}>
           <div className="jobHead">{x.logo && <img src={x.logo} alt=""/>}
             <div><small>{[x.period, x.location].filter(Boolean).join(' · ')}</small><h3>{[x.role, x.company].filter(Boolean).join(' — ')}</h3></div></div>
@@ -103,22 +146,17 @@ function App() {
         </article>)}</div>
       </div></section>
 
-      <section className="container" id="growth"><Eyebrow>{g.eyebrow}</Eyebrow><h2>{g.heading}</h2>
+      <section className="dark" id="growth"><div className="container"><Eyebrow>{g.eyebrow}</Eyebrow><h2>{g.heading}</h2>
         {growthShots.length > 0 && <div className="shots">{growthShots.map(x => <Shot key={x.id} {...shotProps(growthShots)(x)}/>)}</div>}
         {site.growthHighlights.length > 0 && <div className="cards">{site.growthHighlights.map((x, i) => <article key={i}><h3>{x.title}</h3><p>{x.description}</p></article>)}</div>}
-      </section>
+      </div></section>
 
-      <section className="dark" id="results"><div className="container resultsSection"><Eyebrow>{g.resultsEyebrow}</Eyebrow><h2>{g.resultsHeading}</h2>
+      <section id="results"><div className="container resultsSection"><Eyebrow>{g.resultsEyebrow}</Eyebrow><h2>{g.resultsHeading}</h2>
         {reelShots.length > 0 && <div className="reels">{reelShots.map(x => <Shot key={x.id} {...shotProps(reelShots)(x)}/>)}</div>}
         {site.performanceResults.length > 0 && <div className="results">{site.performanceResults.map((x, i) => <article key={i}><strong>{x.number}</strong><span>{x.label}</span></article>)}</div>}
       </div></section>
 
-      <section className="tint" id="services"><div className="container"><Eyebrow>{sv.eyebrow}</Eyebrow><h2>{sv.heading}</h2>
-        <div className="cards">{site.services.map((x, i) => <article key={i}>{x.image && <img src={x.image} alt="" loading="lazy"/>}<h3>{x.title}</h3>{x.description && <p>{x.description}</p>}</article>)}</div>
-        {sv.note && <p className="note">{sv.note}</p>}
-      </div></section>
-
-      <section id="work" className="dark"><div className="container work"><Eyebrow>{w.eyebrow}</Eyebrow><h2>{w.heading}</h2>
+      <section className="dark" id="work"><div className="container work"><Eyebrow>{w.eyebrow}</Eyebrow><h2>{w.heading}</h2>
         {!site.workSections.some(sec => (sec.galleries || []).some(gal => images(gal.slug).length)) && w.emptyText && <p className="muted">{w.emptyText}</p>}
         {site.workSections.map((section, i) => {
           // Each gallery's tiles share one shape: the typical shape of its own pictures.
@@ -128,7 +166,7 @@ function App() {
           if (galleries.length === 0) return null; // nothing published in this section yet
           return <div className="galleryBlock" key={i}>
             {section.title && <h3>{section.title}</h3>}
-            <div className={`galleryRow ${stacked ? '' : 'two'}`}>{galleries.map(gal => {
+            <div className={`galleryRow ${stacked ? '' : 'two'}`} style={stacked ? undefined : { gridTemplateColumns: equalHeightColumns(galleries) }}>{galleries.map(gal => {
               const r = gal.ratio || 4 / 3, wide = r >= WIDE, props = shotProps(gal.items);
               const cols = wide ? Math.min(2, gal.items.length) : stacked ? (r < 1.2 ? 4 : 3) : 2;
               return <div key={gal.slug}>

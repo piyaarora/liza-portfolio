@@ -115,3 +115,42 @@ footer{background:var(--wine);color:var(--blush)}
 .gallery figure:hover .videoTile img{transform:scale(1.03);transition:transform .5s}
 .lightbox video{max-width:100%;max-height:calc(100vh - 140px);border-radius:8px;background:#000;box-shadow:0 20px 60px #0008}
 .shots .playIcon{width:38px;height:38px}.shots .playIcon svg{width:16px;height:16px}
+@media(max-width:800px){.galleryRow.two{grid-template-columns:1fr!important}}
+
+/* ---- Soft animations ---- */
+/* Scroll reveal: script adds .reveal to elements and .in once they enter the screen */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--delay,0s)}
+.reveal.in{opacity:1;transform:none}
+/* Hero entrance */
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}}
+@keyframes portraitIn{from{opacity:0;transform:scale(.96) translateY(14px)}}
+.heroGrid>div>*{animation:riseIn .8s cubic-bezier(.2,.7,.2,1) both}
+.heroGrid>div>:nth-child(2){animation-delay:.08s}.heroGrid>div>:nth-child(3){animation-delay:.16s}.heroGrid>div>:nth-child(4){animation-delay:.24s}.heroGrid>div>:nth-child(5){animation-delay:.32s}
+.heroGrid>.portrait{animation:portraitIn 1s .15s cubic-bezier(.2,.7,.2,1) both}
+.top{animation:riseIn .6s ease both}
+.playIcon{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #fff5e926,0 8px 24px #0006}}
+.lightbox figure{animation:riseIn .3s ease both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+/* Colour order: crimson and cream alternate.
+   Hero crimson · About cream · Services crimson · Experience cream · Growth crimson · Results cream · Work crimson · Contact cream · Footer crimson */
+#growth{padding:85px 0}
+#results{background:var(--paper)}
+#services{padding:85px 0}
+/* Services cards: beige like the About stats, on the crimson band */
+#services .cards article{background:var(--beige);border:0;box-shadow:0 10px 24px #00000026}
+#services .cards h3{color:var(--wine)}#services .cards p{color:var(--ink)}
+#services .cards article:hover{box-shadow:0 16px 32px #00000040}
+/* Services cards: numbered, with a soft corner ornament and an accent line that fills on hover */
+#services .cards{counter-reset:svc;gap:20px}
+#services .cards article{position:relative;overflow:hidden;padding:26px 26px 24px;border-radius:14px;background:linear-gradient(150deg,#f3ebe1 0%,var(--beige) 100%)}
+#services .cards article::before{counter-increment:svc;content:counter(svc,decimal-leading-zero);display:block;font:italic 600 1.9rem/1 'Playfair Display',serif;color:var(--wine);opacity:.35;margin-bottom:14px;transition:opacity .3s}
+#services .cards article::after{content:"";position:absolute;right:-38px;top:-38px;width:110px;height:110px;border-radius:50%;border:1.5px solid #7a002e1f;box-shadow:0 0 0 14px #7a002e0a;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#services .cards h3{font:600 1.22rem/1.3 'Playfair Display',serif;padding-bottom:14px;margin:0;position:relative}
+#services .cards h3::after{content:"";position:absolute;left:0;bottom:0;width:34px;height:2px;background:var(--wine);border-radius:2px;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+#services .cards p{margin-top:12px}
+#services .cards article:hover{transform:translateY(-6px)}
+#services .cards article:hover::before{opacity:.8}
+#services .cards article:hover::after{transform:scale(1.25)}
+#services .cards article:hover h3::after{width:100%}
+#services .cards article>img{border-radius:10px;margin:0 0 16px;width:100%}
